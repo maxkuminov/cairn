@@ -35,9 +35,8 @@ The standard flow is in `~/.claude/rules/engineering-workflow.md`. Specific to t
   classify path, stamping, upgrading, verifying or exporting proofs.
 - Work on a branch, open a PR that closes the coordination issue, wait for CI (`test` and `build-scan`), squash-merge.
   **Max has given standing authorization for this, up to and including the merge and watching the rollout: don't ask per
-  change.** Stage only the files of your change. This covers the merge, not
-  the review gates, which still come first. A PR that touches only documents or OpenSpec gets no checks, so there is
-  nothing to wait for.
+  change.** This covers the merge, not the review gates, which still come first. Stage only the files of your change. A
+  PR that touches only documents or OpenSpec gets no checks, so there is nothing to wait for.
 - **A new Python version or a new `opentimestamps` version needs a real `ots` stamp, upgrade and verify first.** That stack
   is barely maintained, and CI skips the live calendar tests. Don't merge such a Renovate PR on green CI alone.
 - **Merging deploys** when it touches an image input: `src/`, `alembic/`, `alembic.ini`, `Dockerfile`, `.dockerignore`,

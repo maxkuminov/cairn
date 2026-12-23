@@ -13,7 +13,7 @@ are in `openspec/specs/integrity-scanning/` and `scan-scheduling/`.
 - **A file with an open `modified`, `corrupted` or `restored_changed` event is never recorded `ok` or `new`.** Status is
   the only thing that keeps an unaccepted change visible. In a scan, every write of `ok` to an existing row
   goes through `_healthy_status`, except a return to the kept contents (`_return_to_prior`), which closes the open events
-  in the same commit. The end of the pass states the rule again as an `UPDATE`. `import-manifest` keeps it too.
+  in the same commit, and the end-of-pass step that releases a row whose event was closed during the pass. The end of the pass states the rule again as an `UPDATE`. `import-manifest` keeps it too.
 - `worm` (shown as **Locked**) flags every change. `churn` (**Working**) records ordinary changes again quietly. The
   stored values are still `worm` and `churn`.
 - **Possible corruption is flagged under both policies:** the digest changed while the size is the recorded one and
