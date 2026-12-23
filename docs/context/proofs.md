@@ -8,8 +8,8 @@ always required.
 
 - Only `perfile` collections are stamped. Proofs are stored at `<proof_store>/<collection_id>/<relpath>.ots`; files are
   stamped through a symlink in `<proof_store>/.staging`, because the collection is read-only.
-- States: `none` → `pending` (queued) → `incomplete` (stamped, not yet in Bitcoin) → `complete`. A scan stamps only what
-  it added or changed. `cairn stamp --all` or "Stamp all" fills in the rest, and never stamps `incomplete` or `complete`
+- States: `none` → `pending` (queued) → `incomplete` (stamped, not yet in Bitcoin) → `complete`. A scan queues only what
+  it added or changed, and stamps everything that is `pending`. `cairn stamp --all` or "Stamp all" fills in the rest, and never stamps `incomplete` or `complete`
   files again.
 - Stamping is batched (`CAIRN_OTS_STAMP_BATCH_SIZE`, 256). A failed batch falls back to one file at a time, and a stamp
   failure never fails a scan.
@@ -28,8 +28,8 @@ always required.
   upgrade, never from an unchecked read.
 - **Nothing is stamped into a slot that another row's `ots_path` names.** This is the first decision about a slot, before
   adoption, staging or submission. It compares names without regard to case (the `casefold` SQL function registered in
-  `database.py`) and is evaluated under the collection's proof lock.
-- **`proofs.heal_pointers` is the only code that moves a proof.** It runs in the daily upgrade and `cairn upgrade`, and
+  `database.py`; such a match counts only if both names are the same entry on disk) and is evaluated under the collection's proof lock.
+- **`proofs.heal_pointers` is the only code that relocates a proof.** It runs in the daily upgrade and `cairn upgrade`, and
   brings a moved file's proof to the file's current path. The order is: corroborate the source, publish durably, commit
   the pointer with a compare-and-set, and only then remove the old copy. It also restores a missing proof from the
   archive.
