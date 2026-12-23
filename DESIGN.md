@@ -9,8 +9,8 @@
 > **not** the behavioural contract. The living specs are in **[`openspec/specs/`](./openspec/specs/)**
 > — one directory per capability, and the only place requirement/scenario text belongs. The
 > shipped-change history is `openspec/changes/archive/`. **[`CLAUDE.md`](./CLAUDE.md)** carries the
-> operational notes (commands, deploy flow, a note block per shipped change). Where this document
-> and a spec disagree, **the spec wins**.
+> working rules (limits, deploy flow, checks) and points to the rules per area in `docs/context/`.
+> Where this document and a spec disagree, **the spec wins**.
 
 **Cairn** is a self-hosted **file-integrity monitor + OpenTimestamps notary** with a web
 panel. It continuously detects deletion / modification / silent corruption across
@@ -350,7 +350,7 @@ import-manifest --collection X --file PATH [--rehash]`. `--once` for cron; `serv
 `stamp` backfills an unstamped baseline off the scan path; `bench` measures local SHA-256
 throughput and estimates a deep pass. **`status` is the one subcommand still planned** — it exists
 on the parser and exits non-zero. After the corpus→collection rename, `add-corpus` and `--corpus`
-remain as aliases. Flag defaults and behaviour live in CLAUDE.md, not here.
+remain as aliases. Flag defaults: `cairn <command> --help`.
 
 ### Config (env + optional YAML) — captures everything that would otherwise be hardcoded
 `CAIRN_*` env via pydantic-settings, with an optional YAML file: auth mode · datastore path ·
@@ -532,7 +532,7 @@ OTS verification where the user's file never leaves their machine). Rejected bec
    an operator decision held in the live instance, not in this repo.
 5. **Verify backend default** — ✅ **decided: block-explorer** (`CAIRN_VERIFY_BACKEND=explorer`,
    blockstream.info), configurable to a node. Forced as much as chosen — the `ots` CLI can only
-   verify against a node (§6). Recorded in `openspec/specs/ots-notarization/` and CLAUDE.md.
+   verify against a node (§6). Recorded in `openspec/specs/ots-notarization/`.
 6. **Calendar servers** — ✅ **decided for now: the public OTS calendars** ship as the default
    (`a`/`b.pool.opentimestamps.org`, `a.pool.eternitywall.com`, `ots.btc.catallaxy.com`), operator-
    overridable. Self-hosting an aggregator was not pursued.
