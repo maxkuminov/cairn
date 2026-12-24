@@ -815,9 +815,9 @@
 
 /* ---------- File browser: Tree ⇄ List ---------- */
 .view-toggle .seg__btn { gap: 5px; cursor: pointer; }
-/* Deep links (#browser-N) must not land under the sticky top bar. */
-.browser { scroll-margin-top: 76px; }
-@media (max-width: 768px) { .browser { scroll-margin-top: 124px; } }  /* two-row top bar */
+/* Deep links (#browser-N, #rule-custom) must not land under the sticky top bar. */
+.browser, #rule-custom { scroll-margin-top: 76px; }
+@media (max-width: 768px) { .browser, #rule-custom { scroll-margin-top: 124px; } }  /* two-row top bar */
 /* Show one region at a time; the search/filter toolbar only applies to the flat list. */
 .browser[data-view="tree"] .browser-list,
 .browser[data-view="list"] .browser-tree,
