@@ -172,6 +172,11 @@ def test_op_bar_is_hidden_on_small_viewports():
     assert any(".op-bar { display: none; }" in b for b in _mobile_blocks())
 
 
+def test_the_top_bar_search_is_not_hidden_on_small_viewports():
+    """#44: hiding it made the working search unreachable on a phone."""
+    assert all("display: none" not in body for body in _rule_bodies(".topbar__search"))
+
+
 def test_status_meta_cell_takes_a_full_row_and_stops_ellipsizing():
     blocks = _mobile_blocks()
     assert any(".meta-cell--wide { flex: 1 1 100%; }" in b for b in blocks)

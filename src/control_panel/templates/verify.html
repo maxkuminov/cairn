@@ -11,6 +11,12 @@
   </div>
 
   <div id="verify-pane">
+    {% if file_not_found %}
+      <div class="info-strip" id="verify-file-notice" role="status" style="margin-bottom:14px">
+        {{ m.icon("info", size=14, cls="text-3") }}
+        <span>This link doesn't match any file you track. It may be an old link. Search for the file by name below.</span>
+      </div>
+    {% endif %}
     {% if preselect %}
       {# Deep-link: verify immediately via a load-triggered POST. #}
       <div hx-post="/verify" hx-vals='{"file_id": {{ preselect }}}' hx-trigger="load" hx-target="#verify-pane" hx-swap="innerHTML">

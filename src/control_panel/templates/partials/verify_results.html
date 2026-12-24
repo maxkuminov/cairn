@@ -16,14 +16,18 @@
   <div style="max-height:420px;overflow-y:auto;padding-bottom:6px">
     {% for f in results %}
       <button class="verify-row" type="button"
-              hx-post="/verify" hx-vals='{"file_id": {{ f.id }}}' hx-target="#verify-pane" hx-swap="innerHTML">
+              hx-post="/verify" hx-vals='{"file_id": {{ f.id }}}' hx-target="#verify-pane" hx-swap="innerHTML"
+              hx-disabled-elt="this">
         {{ m.icon("file", size=16, cls="text-3") }}
         <div style="min-width:0;flex:1">
           <div class="verify-row__name">{{ f.filename }}</div>
           <div class="verify-row__meta mono">{{ f.collection }} · {{ f.relpath }}</div>
         </div>
         {{ m.ots_badge(f.state, "sm") }}
-        {{ m.icon("chevronR", size=15, cls="text-3") }}
+        {# The check can take seconds (it asks a block explorer). htmx puts `.htmx-request` on the
+           row meanwhile, and the CSS swaps the chevron for this. #}
+        <span class="verify-row__busy"><span class="spinner spinner--sm"></span>Checking…</span>
+        <span class="verify-row__go">{{ m.icon("chevronR", size=15, cls="text-3") }}</span>
       </button>
     {% endfor %}
     {% if truncated %}

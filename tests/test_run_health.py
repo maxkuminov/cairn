@@ -492,6 +492,8 @@ def test_the_pill_claims_nothing_before_the_poll_has_answered(cairn_env):
         assert "Checking" in page
         # The server-rendered shell must not assert a verdict it has not computed.
         assert "health-pill__label" in page
+        # #50: the pill opens /collections, so it shows no other address.
+        assert "/healthz" not in page and 'href="/collections"' in head
         assert ">Healthy<" not in head
         assert 'hx-trigger="load, every 30s"' in page
 

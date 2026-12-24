@@ -805,9 +805,10 @@ async def dashboard(
     elif fleet_stampable == 0:
         anchored_sub = f"No files indexed yet · {scope_note}"
     elif total_anchored == fleet_stampable:
-        anchored_sub = f"all confirmed · {scope_note}"
+        # Same wording as the collection card: name the population, never a bare "all confirmed".
+        anchored_sub = f"all {total_anchored:,} present files anchored · {scope_note}"
     else:
-        parts = [f"{total_anchored:,} / {fleet_stampable:,} confirmed"]
+        parts = [f"{total_anchored:,} / {fleet_stampable:,} present files anchored"]
         if fleet_pending_line:
             parts.append(fleet_pending_line)
         if fleet_none > 0:
@@ -3058,7 +3059,8 @@ async def verify_page(
     request: Request,
     session: AsyncSession = Depends(get_session),
     user: User = Depends(current_user),
-    file: int | None = Query(None),
+    # Text, not `int`: a hand-edited `?file=abc` must render this page, never a raw 422 JSON body.
+    file: str | None = Query(None),
     q: str = Query(""),
 ):
     ctx = await _base_context(request, session, user, "verify")
@@ -3077,12 +3079,22 @@ async def verify_page(
     # a bookmarked/refreshed search URL; the htmx live search takes over for refinement from there.
     ctx.update(await _results_context(session, user, q.strip()))
     ctx["preselect"] = None
-    if file is not None:
-        fe = await session.get(FileEntry, file)
-        if fe is not None:
-            collection = await session.get(Collection, fe.collection_id)
-            if collection is not None and collection.user_id == user.id:
-                ctx["preselect"] = file
+    ctx["file_not_found"] = False
+    # A value that is not a number names no file, so it gets the ordinary page.
+    if file is not None and file.isascii() and file.isdecimal():
+        # Past 18 digits it can't be a row id, and SQLite would raise on the 64-bit overflow.
+        file_id = int(file) if len(file) <= 18 else None
+        owned = None
+        if file_id is not None:
+            owned = await session.scalar(
+                select(FileEntry.id)
+                .join(Collection, FileEntry.collection_id == Collection.id)
+                .where(FileEntry.id == file_id, Collection.user_id == user.id)
+            )
+        ctx["preselect"] = owned
+        # One notice for an unknown id and for another owner's file: a difference would reveal
+        # that the other file exists.
+        ctx["file_not_found"] = owned is None
     return templates.TemplateResponse(request, "verify.html", ctx)
 
 

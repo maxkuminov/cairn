@@ -4,8 +4,8 @@
     1. It is a LINK to /collections, not an inert <div>. The number it states is only actionable if
        the operator can reach the collections it counted.
     2. Its elaboration is VISIBLE ("Degraded · 2 collections"), never a `title` alone: touch devices
-       never fire a tooltip and `panel.css` hides the hint at phone widths, so a `title` is the same
-       dead end in different markup.
+       never fire a tooltip, so a `title` is the same dead end in different markup. It never shows
+       the /healthz path: that reads as "opens this endpoint", and the pill opens /collections.
     3. `status=None` is a real, neutral state — "Checking…", used by base.html before the first poll
        answers. It must NEVER default to Healthy: asserting a verdict that has not been computed, on
        the one surface that means "the dead-man's switch is fine", is this change's whole defect
@@ -29,7 +29,7 @@
    hx-on::send-error="window.cairnHealthPillFailed(this)"
    hx-on::timeout="window.cairnHealthPillFailed(this)"
    class="health-pill {% if unknown %}is-unknown{% elif not ok %}is-{{ status }}{% endif %}"
-   title="Collection scan freshness — exposed at /healthz for external monitors">
+   title="Collection scan freshness — opens your collections">
   {{ m.dot("var(--text-3)" if unknown else ("var(--ok)" if ok else "var(--danger)"), size=7, pulse=not unknown) }}
   <span class="health-pill__label">
     {%- if unknown -%}Checking&hellip;
@@ -38,5 +38,4 @@
     {%- else -%}Health check failed
     {%- endif -%}
   </span>
-  <span class="health-pill__url mono">/healthz</span>
 </a>

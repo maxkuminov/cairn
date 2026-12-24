@@ -1305,6 +1305,7 @@ def test_a_tripwire_collections_never_stamped_card_does_not_advise_stamp_all(cai
     assert "Not notarized yet" in html
     assert "tripwire-only collection" in html
     assert "Stamp all" not in html
+    assert '<a href="/collection/1">' in html
     assert "verdict--danger" not in html
 
 
@@ -1312,3 +1313,101 @@ def test_a_notarized_collections_never_stamped_card_still_points_at_stamp_all(ca
     html = _verify_unstamped(cairn_env, "perfile-unstamped", "none")
     assert "Stamp all" in html
     assert "tripwire-only collection" not in html
+    # #49: the collection it names is a link, to the page that has the Stamp all button.
+    assert '<strong>Stamp all</strong> on <a href="/collection/1">' in html
+
+
+# --- #47: a verify link that names no file the operator tracks ---------------------------------
+
+_NOTICE = 'id="verify-file-notice"'
+
+
+def test_an_unknown_file_id_says_so_on_the_normal_page(cairn_env):
+    root = cairn_env / "stale"
+    root.mkdir()
+
+    with _make_client(lambda: _seed_tracked(root, _MIXED)) as client:
+        for value in ("999999999", "0", "9" * 19, "9" * 5000):
+            r = client.get("/verify", params={"file": value})
+            assert r.status_code == 200, value[:20]
+            assert r.text.count(_NOTICE) == 1, value[:20]
+            assert "Recent proofs" in r.text and "Verifying against" not in r.text
+
+
+def test_a_non_numeric_file_value_shows_the_normal_page(cairn_env):
+    root = cairn_env / "nonnumeric"
+    root.mkdir()
+
+    with _make_client(lambda: _seed_tracked(root, _MIXED)) as client:
+        for value in ("abc", "", "1.5", "-1", "²", "١"):
+            r = client.get("/verify", params={"file": value})
+            assert r.status_code == 200, value
+            assert r.headers["content-type"].startswith("text/html"), value
+            assert _NOTICE not in r.text and "Recent proofs" in r.text, value
+        # A real file still verifies at once, without a notice.
+        ok = client.get("/verify", params={"file": 1}).text
+        assert _NOTICE not in ok and "Verifying against" in ok
+
+
+def test_another_owners_file_reads_exactly_like_an_unknown_one(cairn_env, monkeypatch):
+    from src.config import get_settings
+
+    mine, theirs = cairn_env / "mine", cairn_env / "theirs"
+    mine.mkdir()
+    theirs.mkdir()
+
+    async def seed():
+        await _seed_tracked(mine, [("mine.txt", "ok", "none")])
+
+        from src.database import get_sessionmaker
+        from src.models.db import FileEntry, User
+        from src.services.collections import create_collection
+
+        async with get_sessionmaker()() as s:
+            u = User(username="bob", is_admin=False)
+            s.add(u)
+            await s.commit()
+            c = await create_collection(
+                s, user_id=u.id, name="Bobs Files", root=str(theirs), ots_mode="perfile"
+            )
+            now = datetime.now(timezone.utc)
+            s.add(FileEntry(
+                id=2, collection_id=c.id, relpath="bobs.txt", size=5, sha256="b" * 64,
+                status="ok", ots_state="complete", ots_path="/p/bob.ots",
+                ots_stamped_at=now, first_seen=now, last_checked=now,
+            ))
+            await s.commit()
+
+    def main_pane(html: str) -> str:
+        return html.split('<main class="content">')[1].split("</main>")[0]
+
+    with _make_client(seed) as client:
+        monkeypatch.setenv("CAIRN_AUTH_MODE", "multi")
+        monkeypatch.setenv("CAIRN_SECRET_KEY", "0" * 64)
+        get_settings.cache_clear()
+        try:
+            foreign = client.get("/verify", params={"file": 2})
+            unknown = client.get("/verify", params={"file": 999999999})
+        finally:
+            get_settings.cache_clear()
+
+    assert foreign.status_code == unknown.status_code == 200
+    assert _NOTICE in foreign.text
+    assert main_pane(foreign.text) == main_pane(unknown.text)
+
+
+# --- #46: a clicked row shows that the check is running ----------------------------------------
+
+
+def test_a_result_row_carries_its_own_progress_state(cairn_env):
+    root = cairn_env / "busy"
+    root.mkdir()
+
+    with _make_client(lambda: _seed_tracked(root, _MIXED)) as client:
+        html = client.get("/verify/search", params={"q": "report"}).text
+
+    rows = html.split('<button class="verify-row"')[1:]
+    assert len(rows) == 4
+    for row in rows:
+        assert 'class="verify-row__busy"' in row and "Checking…" in row
+        assert 'hx-disabled-elt="this"' in row
