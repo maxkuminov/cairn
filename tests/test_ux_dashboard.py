@@ -328,8 +328,10 @@ def test_unstamped_files_block_all_confirmed_and_show_the_ratio(cairn_env):
         for url in ("/", "/collection/1"):
             body = client.get(url).text
             assert "all confirmed" not in body, url
+            # The completeness claim's current wording ("all N present files anchored").
+            assert not re.search(r"all (<strong[^>]*>)?[\d,]+(</strong>)? present files", body), url
+            assert "1 / 3 present files anchored" in body, url
         detail = client.get("/collection/1").text
-        assert "1 / 3" in detail
         assert "2 not stamped" in detail
 
 
@@ -347,7 +349,7 @@ def test_a_missing_files_proof_does_not_fill_the_coverage_ratio(cairn_env):
 
     with _make_client(cairn_env, seed) as client:
         detail = client.get("/collection/1").text
-        assert "0 / 1" in detail
+        assert "0 / 1 present files anchored" in detail
         assert "all confirmed" not in detail
         assert "1 not stamped" in detail
 
@@ -388,9 +390,9 @@ def test_fleet_proof_tile_counts_only_notarized_collections(cairn_env):
 
     with _make_client(cairn_env, seed) as client:
         body = client.get("/").text
-        # Numerator and denominator both exclude the tripwire collection, so the fleet tile reads
-        # "all confirmed" and ships no un-clearable "not stamped" count.
-        assert "all confirmed · across 1 notarized collection" in body
+        # Numerator and denominator both exclude the tripwire collection, so the fleet tile makes
+        # its completeness claim over the notarized files alone and ships no un-clearable "not stamped" count.
+        assert "all 1 present files anchored · across 1 notarized collection" in body
         assert "not stamped" not in body
 
 
@@ -2042,6 +2044,72 @@ def test_the_all_confirmed_claim_names_its_population_when_files_are_missing(cai
 
     assert "all <strong style=\"color:var(--text)\">2</strong> present files anchored" in html
     assert "all confirmed" not in html.split('class="collection-card__footer"')[1]
+
+
+def test_the_detail_page_and_the_fleet_tile_name_the_population_too(cairn_env):
+    """#45: the card's wording on the two other surfaces, with a missing file left out of the count."""
+    root = cairn_env / "samewords"
+    root.mkdir()
+
+    async def seed():
+        cid = await seed_collection(root)
+        await _with_session(lambda s: _mk_files(s, cid, [
+            ("a.txt", "ok", "complete"),
+            ("b.txt", "ok", "complete"),
+            ("gone.txt", "missing", "complete"),
+        ]))
+
+    with _make_client(cairn_env, seed) as client:
+        dash = client.get("/").text
+        detail = client.get("/collection/1").text
+
+    assert "all 2 present files anchored · across 1 notarized collection" in dash
+    assert "all 2 present files anchored" in detail
+    for body in (dash, detail):
+        assert "all confirmed" not in body
+
+
+# --- #48: the "N new" count leads to those files -----------------------------------------------
+
+
+@pytest.mark.parametrize("with_issue", [False, True])
+def test_the_new_count_on_a_card_opens_exactly_those_files(cairn_env, with_issue):
+    root = cairn_env / "newlink"
+    root.mkdir()
+
+    async def seed():
+        cid = await seed_collection(root)
+        await _with_session(lambda s: _mk_files(s, cid, [
+            ("fresh-a.txt", "new", "none"),
+            ("fresh-b.txt", "new", "none"),
+            ("kept.txt", "ok", "none"),
+            *([("gone.txt", "missing", "none")] if with_issue else []),
+        ]))
+
+    with _make_client(cairn_env, seed) as client:
+        for url in ("/", "/collections"):
+            body = client.get(url).text
+            link = re.search(r'<span class="legend__new" role="link" tabindex="0".*?2 new</span>', body, re.S)
+            assert link, url
+            assert "window.location.href='/collection/1?filter=new#browser-1'" in link.group(0), url
+        page = client.get("/collection/1?filter=new").text
+
+    assert 'id="browser-1" data-view="list"' in page
+    listing = page.split('class="browser-list"')[1]
+    assert "fresh-a.txt" in listing and "fresh-b.txt" in listing
+    assert "kept.txt" not in listing and "gone.txt" not in listing
+
+
+def test_a_card_without_new_files_offers_no_new_link(cairn_env):
+    root = cairn_env / "nonew"
+    root.mkdir()
+
+    async def seed():
+        cid = await seed_collection(root)
+        await _with_session(lambda s: _mk_files(s, cid, [("kept.txt", "ok", "none")]))
+
+    with _make_client(cairn_env, seed) as client:
+        assert "legend__new" not in client.get("/").text
 
 
 # =============================================================================================

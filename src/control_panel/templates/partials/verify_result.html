@@ -90,8 +90,8 @@
           {# Never stamped: neutral, not a failure. Saying "we couldn't confirm it" about a file no
              proof was ever made for blames the file for an absence of evidence nobody created. #}
           No timestamp proof has been made for <span class="mono">{{ filename }}</span> yet, so there is nothing to check against the Bitcoin record. Cairn still watches the file for changes;
-          {%- if collection_ots == "none" %} <strong>{{ collection }}</strong> is a tripwire-only collection, so no proofs are made for its files &mdash; switch it to per-file notarization to start stamping them.
-          {%- else %} use <strong>Stamp all</strong> on the collection to notarize it.
+          {%- if collection_ots == "none" %} <a href="/collection/{{ collection_id }}">{{ collection }}</a> is a tripwire-only collection, so no proofs are made for its files &mdash; switch it to per-file notarization to start stamping them.
+          {%- else %} use <strong>Stamp all</strong> on <a href="/collection/{{ collection_id }}">{{ collection }}</a> to notarize it.
           {%- endif %}
         {% else %}
           We couldn't confirm <span class="mono">{{ filename }}</span> against the public Bitcoin record. Its contents may have changed since it was recorded, or the proof isn't confirmed yet.
@@ -123,7 +123,7 @@
 
   <div class="card card--flush">
     <div class="detail-row"><div class="detail-row__label">{{ m.icon("file", size=15) }} File</div><div class="detail-row__value mono" style="font-size:12.5px">{{ relpath }}</div><span></span></div>
-    <div class="detail-row"><div class="detail-row__label">Collection</div><div class="detail-row__value">{{ collection }}</div><span></span></div>
+    <div class="detail-row"><div class="detail-row__label">Collection</div><div class="detail-row__value"><a href="/collection/{{ collection_id }}">{{ collection }}</a></div><span></span></div>
     {# Two different facts, never merged into one label. With live bytes this is the digest just
        computed from them. Without live bytes (missing/unreadable file) nothing was hashed, so the
        row shows the digest the LAST SCAN recorded, said in those words — "(unknown)" threw away

@@ -1403,8 +1403,9 @@ unresolved.
 
 The panel's health indicator SHALL be an interactive link to the collections list, carrying a
 **visible** label that states how many collections are degraded — not a tooltip, because a tooltip is
-never shown on a touch device and the panel hides the pill's hint at phone widths, which leaves a
-single word with no way to learn more.
+never shown on a touch device, which leaves a single word with no way to learn more. The pill SHALL
+NOT show an endpoint path such as `/healthz`: it opens the collections list, and a visible path reads
+as the address the link leads to.
 
 Every health figure the **panel** renders — the indicator's verdict, its count, and the per-card
 stale markers — SHALL be computed over the **current user's own collections** only. The indicator
@@ -1582,7 +1583,7 @@ that query applied to the tracked-file search, rendering the same bounded, owner
 the verify page's own search produces — including its empty state for a query with no matches. A
 control rendered in the page chrome SHALL NOT be inert: a search box that accepts typing and does
 nothing on submit is a silent failure of the most prominent control on the page, and either works
-or is not rendered.
+or is not rendered. The control SHALL be visible and usable at phone widths too.
 
 The navigation SHALL preserve the query so the verify page's search input arrives pre-filled with
 it, and refining the search from there SHALL behave exactly as searching on the verify page
@@ -1616,6 +1617,11 @@ matches" as "this digest is not tracked".
 - **WHEN** the operator submits the top-bar search with an empty query
 - **THEN** the panel SHALL land on the verify page in its default state and SHALL NOT render an
   error
+
+#### Scenario: The search is reachable on a phone
+
+- **WHEN** any panel page is shown at a phone width (390 px)
+- **THEN** the top-bar search SHALL be visible without opening a menu
 
 ### Requirement: Every proof state's badge reaches the verify surface
 
@@ -1739,6 +1745,9 @@ adjacent and measure different things; unlabelled, a fully-green status bar over
 ratio reads as a contradiction on the product's headline claim. The labels SHALL derive from the
 same counts the visuals render from, so the label and the picture cannot drift apart.
 
+The collection view and the dashboard's fleet-wide proofs tile SHALL name the same population in the
+same words as the card, for the ratio and for the completeness claim alike.
+
 #### Scenario: The segbar is labelled
 
 - **WHEN** a collection card renders its file-status bar
@@ -1771,6 +1780,13 @@ same counts the visuals render from, so the label and the picture cannot drift a
 - **THEN** the bar SHALL still render a visible marker for that status (a minimum segment
   width), so the visual can never contradict its own label by showing a fully-green bar over a
   stated issue
+
+#### Scenario: The collection view and the fleet tile use the card's wording
+
+- **WHEN** every present file of the notarized collections has a confirmed proof while another file
+  is missing
+- **THEN** the collection view and the dashboard's proofs tile SHALL say "all N present files
+  anchored", with N excluding the missing file, and SHALL NOT say a bare "all confirmed"
 
 ### Requirement: The panel has one kind of open item, the issue
 
@@ -2603,4 +2619,54 @@ since the page was rendered cannot remove a different rule.
 
 - **WHEN** a collection with rules is opened
 - **THEN** its page SHALL state how many rules it has and link to the rules page
+
+### Requirement: A verify link that names no tracked file is explained
+
+The verify page SHALL show a short notice, above its normal content, when it is opened with a
+numeric file id that names no file the user tracks. The notice SHALL be the same whether the id is
+unknown or belongs to another user's file, so that it reveals nothing about other users' files. A
+file value that is not a number SHALL be ignored and the normal page rendered, never a raw error.
+
+#### Scenario: A stale link
+
+- **WHEN** the operator opens the verify page with an id that names no file
+- **THEN** the page SHALL say the link matches no file they track, above the normal search
+
+#### Scenario: Another user's file
+
+- **WHEN** the id belongs to another user's file
+- **THEN** the page's content SHALL be identical to that for an unknown id
+
+#### Scenario: A value that is not a number
+
+- **WHEN** the file value is not a number
+- **THEN** the normal verify page SHALL render without a notice
+
+### Requirement: A running verification is visible on the row that started it
+
+A verify result row SHALL show that its check is running from the click until the answer arrives, and
+SHALL NOT start a second check meanwhile. The check asks an external service and can take seconds; a
+row that doesn't react invites another click.
+
+#### Scenario: A row is clicked
+
+- **WHEN** the operator selects a file in the verify page's list and the check is still running
+- **THEN** that row SHALL show a progress state in words and SHALL ignore further clicks
+
+### Requirement: Guidance and counts link to what they name
+
+A collection card's count of new files SHALL open that collection's file browser filtered to its new
+files. This is a way to see them, not a task: the count SHALL stay worded as information. A
+never-stamped file's verify card SHALL link the collection it names, which is where the control that
+stamps it lives.
+
+#### Scenario: Opening the new files
+
+- **WHEN** the operator follows the new-files count on a collection card
+- **THEN** the collection's file browser SHALL list exactly the files whose status is new
+
+#### Scenario: The never-stamped card
+
+- **WHEN** the verify card says that a file has no proof yet
+- **THEN** the collection it names SHALL be a link to that collection's view
 

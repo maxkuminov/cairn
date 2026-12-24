@@ -1,4 +1,12 @@
 {% import "_macros.html" as m %}
+{# The "N new" count opens the file browser on exactly those files. A span for the same reason as
+   the issue counts below: the whole card is already an <a>. #}
+{% macro new_files_link(c) %}
+{% set url = "/collection/%d?filter=new#browser-%d"|format(c.id, c.id) %}
+<span class="legend__new" role="link" tabindex="0" title="Added since the last full verification. Already watched — nothing to do. Click to list them."
+      onclick="event.preventDefault();event.stopPropagation();window.location.href='{{ url }}'"
+      onkeydown="if(event.key==='Enter'||event.key===' '||event.key==='Spacebar'){event.preventDefault();event.stopPropagation();window.location.href='{{ url }}'}"><span class="legend__stat">{{ m.dot("var(--accent)", size=7) }}{{ c.counts.new }} new</span>{{ m.icon("chevronR", size=12) }}</span>
+{% endmacro %}
 <a class="card card--flush card--hover collection-card" href="/collection/{{ c.id }}">
   <div class="collection-card__head">
     <div class="collection-card__title-row">
@@ -56,9 +64,9 @@
           {% if c.counts.modified > 0 %}<span class="legend__stat">{{ m.dot("var(--warn)", size=7) }}{{ c.counts.modified }} changed</span>{% endif %}
           <span class="legend__cta">Review {{ m.icon("chevronR", size=12) }}</span>
         </span>
-        {% if c.counts.new > 0 %}<span class="legend__stat" title="Added since the last full verification. Already watched — nothing to do.">{{ m.dot("var(--accent)", size=7) }}{{ c.counts.new }} new</span>{% endif %}
+        {% if c.counts.new > 0 %}{{ new_files_link(c) }}{% endif %}
       {% elif c.counts.new > 0 %}
-        <span class="legend__stat" title="Added since the last full verification. Already watched — nothing to do.">{{ m.dot("var(--accent)", size=7) }}{{ c.counts.new }} new</span>
+        {{ new_files_link(c) }}
       {% elif c.is_empty %}
         <span class="legend__stat">{{ m.dot("var(--text-3)", size=7) }}No files indexed yet</span>
       {% else %}

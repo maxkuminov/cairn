@@ -81,8 +81,8 @@
          states are named separately, never summed (design D13). #}
       <div class="mini-stat__sub">
         {%- if c.is_empty -%}No files indexed yet
-        {%- elif c.all_confirmed -%}all confirmed
-        {%- else -%}{{ c.anchored_ratio }} confirmed{% if c.pending_line %} · {{ c.pending_line }}{% endif %}
+        {%- elif c.all_confirmed -%}all {{ "{:,}".format(c.ots_counts.complete_active) }} present files anchored
+        {%- else -%}{{ c.anchored_ratio }} present files anchored{% if c.pending_line %} · {{ c.pending_line }}{% endif %}
         {%- endif -%}
       </div>
       {% if c.not_stamped > 0 %}<div class="mini-stat__sub" style="color:var(--warn)">{{ "{:,}".format(c.not_stamped) }} not stamped — use Stamp all</div>{% endif %}

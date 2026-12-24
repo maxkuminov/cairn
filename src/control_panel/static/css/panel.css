@@ -208,7 +208,6 @@
 .health-pill__label { font-size: 12px; font-weight: 600; color: var(--ok); }
 .health-pill.is-degraded .health-pill__label,
 .health-pill.is-error .health-pill__label { color: var(--danger); }
-.health-pill__url { font-size: 11px; color: var(--text-3); }
 /* The pill is an <a> to /collections (#28): it names a count, so it must reach the collections it
    counted. Link chrome off, pointer affordance on. */
 .health-pill { text-decoration: none; cursor: pointer; transition: border-color 120ms ease; }
@@ -484,6 +483,7 @@
   margin: 0 auto 20px;
   animation: cairnSpin 0.8s linear infinite;
 }
+.spinner--sm { width: 13px; height: 13px; border-width: 2px; margin: 0; }
 @keyframes cairnSpin { to { transform: rotate(360deg); } }
 
 /* ---------- Dashboard ---------- */
@@ -607,6 +607,11 @@
   cursor: pointer;
 }
 .verify-row:hover { background: var(--surface-2); }
+.verify-row__go { display: inline-flex; }
+.verify-row__busy { display: none; align-items: center; gap: 7px; flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--accent); }
+.verify-row.htmx-request { background: var(--surface-2); cursor: progress; }
+.verify-row.htmx-request .verify-row__busy { display: inline-flex; }
+.verify-row.htmx-request .verify-row__go { display: none; }
 .verify-row__name { font-size: 13px; font-weight: 600; color: var(--text); }
 .verify-row__meta { font-size: 11.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .verify-search { display: flex; align-items: center; gap: 11px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 11px 14px; color: var(--text-3); }
@@ -727,11 +732,12 @@
   }
   body.nav-open .nav-backdrop { opacity: 1; pointer-events: auto; }
 
-  /* Hamburger appears in the top bar; the decorative search is desktop-only. */
+  /* Hamburger appears in the top bar; the search takes a second, full-width row under it
+     (16px text, or iOS zooms the page when the field gets focus). */
   .nav-toggle { display: inline-flex; }
-  .topbar { padding: 0 14px; gap: 10px; }
-  .topbar__search { display: none; }
-  .health-pill__url { display: none; }
+  .topbar { height: auto; flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
+  .topbar__search { order: 1; flex: 1 0 100%; max-width: none; }
+  .topbar__search input { font-size: 16px; }
   .content { padding: 18px 14px 48px; }
 
   /* Stack the two-column layouts. */
@@ -809,6 +815,9 @@
 
 /* ---------- File browser: Tree ⇄ List ---------- */
 .view-toggle .seg__btn { gap: 5px; cursor: pointer; }
+/* Deep links (#browser-N, #rule-custom) must not land under the sticky top bar. */
+.browser, #rule-custom { scroll-margin-top: 76px; }
+@media (max-width: 768px) { .browser, #rule-custom { scroll-margin-top: 124px; } }  /* two-row top bar */
 /* Show one region at a time; the search/filter toolbar only applies to the flat list. */
 .browser[data-view="tree"] .browser-list,
 .browser[data-view="list"] .browser-tree,
@@ -901,6 +910,8 @@
 /* clickable issue affordances -> review page */
 .legend__review { display: inline-flex; align-items: center; gap: 14px; cursor: pointer; border-radius: var(--radius-sm); padding: 2px 7px; margin: -2px -7px; transition: background 0.14s; }
 .legend__review:hover { background: var(--danger-soft); }
+.legend__new { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--accent); border-radius: var(--radius-sm); padding: 2px 7px; margin: -2px -7px; transition: background 0.14s; }
+.legend__new:hover { background: var(--accent-soft); }
 .legend__cta { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--danger); }
 .mini-stat--link { display: block; text-decoration: none; color: inherit; transition: border-color 0.14s, box-shadow 0.14s; }
 .mini-stat--link:hover { border-color: var(--danger); box-shadow: var(--shadow-lg); }
@@ -1004,6 +1015,7 @@
 
 /* What the actions do / how to recover — AFTER the list. */
 .guide { padding: 18px 20px; margin-bottom: 20px; scroll-margin-top: 80px; }
+@media (max-width: 768px) { .guide { scroll-margin-top: 124px; } }  /* two-row top bar */
 .guide__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 26px; }
 .guide__title { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--text); margin-bottom: 10px; }
 .guide__terms { margin: 0; font-size: 12.5px; line-height: 1.6; }
